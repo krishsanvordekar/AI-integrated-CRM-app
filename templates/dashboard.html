@@ -1,0 +1,288 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CommercePilot AI{% endblock %}
+{% block page_heading %}Overview{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-intro">
+    <div>
+        <span class="eyebrow">YOUR BUSINESS AT A GLANCE</span>
+        <h1>Good to see you, {{ session.get('user_name', 'there') }}.</h1>
+        <p>Here's what's happening across your store today.</p>
+    </div>
+
+    <a class="btn btn-outline"
+       href="{{ url_for('integration_controller.integration_page') }}">
+        ↻ Sync store
+    </a>
+</div>
+
+<!-- Dashboard Statistics -->
+<div class="stat-grid">
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span>Total revenue</span>
+            <span class="stat-icon violet">₹</span>
+        </div>
+        <strong>₹{{ "%.2f"|format(stats.get('total_revenue', 0) or 0) }}</strong>
+        <small>Across paid and completed orders</small>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span>Total customers</span>
+            <span class="stat-icon blue">♙</span>
+        </div>
+        <strong>{{ stats.get('total_customers', 0) }}</strong>
+        <small>Customer records</small>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span>Total orders</span>
+            <span class="stat-icon orange">▤</span>
+        </div>
+        <strong>{{ stats.get('total_orders', 0) }}</strong>
+        <small>Orders in your store</small>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span>Total products</span>
+            <span class="stat-icon green">◇</span>
+        </div>
+        <strong>{{ stats.get('total_products', 0) }}</strong>
+        <small>Products in catalogue</small>
+    </article>
+
+</div>
+
+<!-- Charts -->
+<div class="dashboard-grid">
+
+    <section class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Revenue performance</h3>
+                <p class="muted">Store revenue over time</p>
+            </div>
+            <span class="panel-kicker">REVENUE</span>
+        </div>
+
+        {% if revenue_chart %}
+            <img
+                class="chart-image"
+                src="{{ url_for('static', filename=revenue_chart) }}"
+                alt="Revenue performance chart"
+            >
+        {% else %}
+            <div class="empty-chart">
+                Revenue chart will appear when analytics data is available.
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Customer segments</h3>
+                <p class="muted">How your customers are grouped</p>
+            </div>
+        </div>
+
+        {% if segment_chart %}
+            <img
+                class="chart-image chart-small"
+                src="{{ url_for('static', filename=segment_chart) }}"
+                alt="Customer segment chart"
+            >
+        {% else %}
+            <div class="empty-chart">
+                Customer segment data is not available yet.
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+
+<!-- Recent Orders and Top Customers -->
+<div class="dashboard-grid lower-grid">
+
+    <!-- Recent Orders -->
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Recent orders</h3>
+                <p class="muted">Latest activity from your store</p>
+            </div>
+
+            <a class="text-link"
+               href="{{ url_for('order_controller.get_orders') }}">
+                View all →
+            </a>
+        </div>
+
+        {% if recent_orders %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+
+                        <td>
+                            <a class="table-link"
+                               href="{{ url_for('order_controller.order_details', order_id=order.order_id) }}">
+                                #{{ order.woo_order_id or order.order_id }}
+                            </a>
+                        </td>
+
+                        <td>
+                            {% if order.customer %}
+                                {{ order.customer.first_name }}
+                                {{ order.customer.last_name or '' }}
+                            {% else %}
+                                <span class="muted">Customer not linked</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ order.order_date.strftime('%d %b %Y') if order.order_date else '—' }}
+                        </td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(order.total_amount or 0) }}
+                        </td>
+
+                        <td>
+                            <span class="status">
+                                {{ (order.order_status or 'Unknown')|replace('_', ' ')|title }}
+                            </span>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            No orders to display yet.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Top Customers -->
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Top customers</h3>
+                <p class="muted">Your highest-value relationships</p>
+            </div>
+
+            <a class="text-link"
+               href="{{ url_for('customer_controller.get_customers') }}">
+                View all →
+            </a>
+        </div>
+
+        {% if top_customers %}
+
+        <div class="rank-list">
+
+            {% for customer in top_customers %}
+
+            <div class="rank-row">
+
+                <div class="avatar avatar-soft">
+                    {{ (customer.first_name or 'C')[0]|upper }}
+                </div>
+
+                <div class="rank-name">
+                    <strong>
+                        {{ customer.first_name }}
+                        {{ customer.last_name or '' }}
+                    </strong>
+
+                    <small>
+                        {{ customer.email or 'No email available' }}
+                    </small>
+                </div>
+
+                <strong class="rank-value">
+                    ₹{{ "%.2f"|format(customer.calculated_spending or 0) }}
+                </strong>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            Customer insights will appear after data is available.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<!-- AI Business Insight -->
+<section class="ai-banner">
+
+    <div class="ai-spark">✧</div>
+
+    <div>
+        <span class="eyebrow">POWERED BY GEMINI</span>
+        <h3>Your AI business insight</h3>
+
+        <p>
+            {{ business_insight or 'Generate an AI-powered business insight when you need one.' }}
+        </p>
+    </div>
+
+    <div class="ai-banner-actions">
+
+        <form method="POST"
+              action="{{ url_for('dashboard_controller.generate_dashboard_insight') }}">
+
+            <button type="submit" class="btn btn-light">
+                Generate AI insight
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('ai_controller.business_insights') }}"
+           class="btn btn-outline">
+            Explore insights →
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

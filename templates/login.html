@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in | CommercePilot AI{% endblock %}
+{% block public_content %}
+<div class="login-page">
+  <div class="login-decoration"><div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div><div class="login-brand"><span class="brand-mark">C</span><span>Commerce<span class="brand-light">Pilot</span><small>AI CRM PLATFORM</small></span></div><div class="login-copy"><span class="pill pill-purple">INTELLIGENCE FOR COMMERCE</span><h1>Turn every customer signal into <em>growth.</em></h1><p>One workspace to understand customers, optimize operations and make smarter decisions with AI.</p><div class="login-proof"><span>✦</span> Customer intelligence, made actionable</div></div><div class="login-decoration-foot">COMMERCE PILOT · BUILT FOR WHAT'S NEXT</div></div>
+  <div class="login-panel"><div class="login-form-wrap"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to your workspace</h2><p class="muted">Enter your account details to continue.</p>
+    <form method="POST" action="{{ url_for('auth_controller.user_login') }}" class="form-stack">
+      <label>Email address<input type="email" name="email" placeholder="you@company.com" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required></label>
+      <button class="btn btn-primary btn-full" type="submit">Sign in <span>→</span></button>
+    </form><div class="login-note"><span class="secure-icon">▣</span> Secure access to your commerce workspace</div>
+  </div><div class="login-copyright">© 2026 CommercePilot AI</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,260 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customer Profile | CommercePilot AI{% endblock %}
+{% block page_heading %}Customer profile{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+    <a href="{{ url_for('customer_controller.get_customers') }}">
+        Customers
+    </a>
+    / Profile
+</div>
+
+<!-- Customer Header -->
+<section class="profile-header panel">
+
+    <div class="avatar avatar-large">
+        {{ (customer.first_name or 'C')[0]|upper }}
+    </div>
+
+    <div class="profile-main">
+
+        <span class="eyebrow">CUSTOMER PROFILE</span>
+
+        <h1>
+            {{ customer.first_name }}
+            {{ customer.last_name or '' }}
+        </h1>
+
+        <p>{{ customer.email or 'No email available' }}</p>
+
+    </div>
+
+    <span class="segment-tag">
+        {{ customer.segment or 'Unassigned' }}
+    </span>
+
+</section>
+
+<!-- Customer Statistics -->
+<div class="stat-grid compact-stats">
+
+    <article class="stat-card">
+        <span>Total spent</span>
+        <strong>
+            ₹{{ "%.2f"|format(customer.calculated_spending or 0) }}
+        </strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Total orders</span>
+        <strong>
+            {{ customer.valid_order_count or 0 }}
+        </strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Phone</span>
+        <strong class="small-stat">
+            {{ customer.phone or '—' }}
+        </strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Last purchase</span>
+        <strong class="small-stat">
+            {% if customer.display_last_purchase %}
+                {{ customer.display_last_purchase.strftime('%d %b %Y') }}
+            {% else %}
+                —
+            {% endif %}
+        </strong>
+    </article>
+
+</div>
+
+<!-- Customer Actions -->
+<div class="action-row">
+
+    <form method="POST"
+          action="{{ url_for('ai_controller.customer_analysis', customer_id=customer.customer_id) }}">
+
+        <button class="btn btn-primary" type="submit">
+            ✧ Analyze with AI
+        </button>
+
+    </form>
+
+    <form method="POST"
+          action="{{ url_for('ai_controller.generate_marketing_message', customer_id=customer.customer_id) }}">
+
+        <button class="btn btn-outline" type="submit">
+            Generate marketing message
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Personal Information -->
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Personal information</h3>
+            <p class="muted">Customer identity and contact details</p>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+
+        <div>
+            <small>First name</small>
+            <strong>{{ customer.first_name or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>Last name</small>
+            <strong>{{ customer.last_name or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>Email address</small>
+            <strong>{{ customer.email or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>Phone number</small>
+            <strong>{{ customer.phone or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>Company</small>
+            <strong>{{ customer.company or '—' }}</strong>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Address Information -->
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Address information</h3>
+            <p class="muted">Customer billing address from WooCommerce</p>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+
+        <div>
+            <small>Address line 1</small>
+            <strong>{{ customer.address or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>Address line 2</small>
+            <strong>{{ customer.address_2 or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>City</small>
+            <strong>{{ customer.city or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>State</small>
+            <strong>{{ customer.state or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>Postal code</small>
+            <strong>{{ customer.postcode or '—' }}</strong>
+        </div>
+
+        <div>
+            <small>Country</small>
+            <strong>{{ customer.country or '—' }}</strong>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Order History -->
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Order history</h3>
+            <p class="muted">Previous purchases made by this customer</p>
+        </div>
+    </div>
+
+    {% if customer.orders %}
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Payment status</th>
+                    <th>Order status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in customer.orders %}
+
+                <tr>
+
+                    <td>
+                        #{{ item.woo_order_id or item.order_id }}
+                    </td>
+
+                    <td>
+                        {{ item.order_date.strftime('%d %b %Y') if item.order_date else '—' }}
+                    </td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(item.total_amount or 0) }}
+                    </td>
+
+                    <td>
+                        {{ (item.payment_status or 'Unknown')|title }}
+                    </td>
+
+                    <td>
+                        {{ (item.order_status or 'Unknown')|title }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        No orders linked to this customer yet.
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

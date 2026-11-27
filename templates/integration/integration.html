@@ -1,0 +1,112 @@
+
+{% extends "base.html" %}
+
+{% block title %}Integrations | CommercePilot AI{% endblock %}
+{% block page_heading %}Integrations{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <span class="eyebrow">CONNECTED COMMERCE</span>
+        <h1>Store integrations</h1>
+        <p>Connect your commerce platform and keep your CRM data in sync.</p>
+    </div>
+
+    <span class="connection-pill">
+        <i class="{% if connection_status %}connected{% else %}disconnected{% endif %}"></i>
+        {% if connection_status %}Connected{% else %}Not connected{% endif %}
+    </span>
+</div>
+
+<section class="panel integration-card">
+
+    <div class="integration-brand">
+        <div class="woo-mark">W</div>
+        <div>
+            <h2>WooCommerce</h2>
+            <p class="muted">Store data connection</p>
+        </div>
+    </div>
+
+    <p class="body-copy">
+        Synchronize customers, products and orders from your WooCommerce store into CommercePilot AI.
+    </p>
+
+    <form method="POST" action="{{ url_for('integration_controller.test_connection') }}">
+        <button class="btn btn-outline" type="submit">Test connection</button>
+    </form>
+
+    <div class="sync-actions">
+
+        <form method="POST" action="{{ url_for('integration_controller.sync_data', sync_type='customers') }}">
+            <button class="btn btn-primary" type="submit">Sync customers</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('integration_controller.sync_data', sync_type='products') }}">
+            <button class="btn btn-primary" type="submit">Sync products</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('integration_controller.sync_data', sync_type='orders') }}">
+            <button class="btn btn-primary" type="submit">Sync orders</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('integration_controller.sync_all') }}">
+            <button class="btn btn-dark" type="submit">↻ Sync everything</button>
+        </form>
+
+    </div>
+</section>
+
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Synchronization history</h3>
+            <p class="muted">Recent import activity</p>
+        </div>
+    </div>
+
+    {% if sync_history %}
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Records</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for log in sync_history %}
+                <tr>
+                    <td>{{ log.sync_type|default('—') }}</td>
+                    <td>{{ log.created_at|default('—') }}</td>
+                    <td>{{ log.records_synced|default(0) }}</td>
+                    <td>
+                        <span class="status">
+                            {{ log.sync_status|default('—') }}
+                        </span>
+                    </td>
+                    <td>{{ log.error_message|default('—') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state compact-empty">
+        No synchronization activity yet.
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
