@@ -314,25 +314,73 @@ class WooCommerceService:
 
 
     def sync_products(self):
+
         products = self._get_all_records("products")
 
         for woo_product in products:
+
             categories = woo_product.get("categories") or []
-            first_category = (
+            images = woo_product.get("images") or []
+
+            category_name = (
                 categories[0].get("name", "")
                 if categories else ""
             )
 
+            image_url = (
+                images[0].get("src")
+                if images else None
+            )
+
             product_data = {
                 "woo_product_id": woo_product["id"],
+
                 "product_name": woo_product.get("name", ""),
-                "category": first_category,
-                "price": float(woo_product.get("price") or 0),
-                "stock_quantity": woo_product.get("stock_quantity"),
-                "stock_status": woo_product.get("stock_status", "unknown")
+
+                "sku": woo_product.get("sku") or None,
+
+                "description": (
+                    woo_product.get("description")
+                    or woo_product.get("short_description")
+                    or ""
+                ),
+
+                "category": category_name,
+
+                "product_type": woo_product.get("type", ""),
+
+                "permalink": woo_product.get("permalink", ""),
+
+                "image_url": image_url,
+
+                "price": float(
+                    woo_product.get("price") or 0
+                ),
+
+                "regular_price": float(
+                    woo_product.get("regular_price") or 0
+                ),
+
+                "sale_price": float(
+                    woo_product.get("sale_price") or 0
+                ),
+
+                "stock_quantity": (
+                    woo_product.get("stock_quantity")
+                ),
+
+                "stock_status": (
+                    woo_product.get("stock_status") or "unknown"
+                ),
+
+                "manage_stock": bool(
+                    woo_product.get("manage_stock", False)
+                )
             }
 
-            self.product_dao.upsert_woocommerce_product(product_data)
+            self.product_dao.upsert_woocommerce_product(
+                product_data
+            )
 
         return len(products)
 

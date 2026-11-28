@@ -1,2 +1,131 @@
-{% extends "base.html" %}{% block title %}Product details | CommercePilot AI{% endblock %}{% block page_heading %}Product details{% endblock %}
-{% block content %}<div class="breadcrumb"><a href="{{ url_for('product_controller.get_products') }}">Products</a> / Details</div><div class="page-intro"><div><span class="eyebrow">PRODUCT CATALOGUE</span><h1>{{ product.name|default(product.product_name|default('Product')) }}</h1><p>{{ product.sku|default('No SKU') }}</p></div><span class="status">{{ product.stock_status|default('Unknown') }}</span></div><div class="stat-grid compact-stats"><article class="stat-card"><span>Price</span><strong>₹{{ product.price|default('—') }}</strong></article><article class="stat-card"><span>Stock quantity</span><strong>{{ product.stock_quantity|default('—') }}</strong></article><article class="stat-card"><span>Category</span><strong class="small-stat">{{ product.category|default('—') }}</strong></article><article class="stat-card"><span>SKU</span><strong class="small-stat">{{ product.sku|default('—') }}</strong></article></div><section class="panel"><h3>Description</h3><p class="body-copy">{{ product.description|default('No product description available.') }}</p></section>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}Product Details | CommercePilot AI{% endblock %}
+{% block page_heading %}Product Details{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <a href="{{ url_for('product_controller.get_products') }}">Products</a>
+    / Product Details
+</div>
+
+<div class="page-intro">
+    <div>
+        <span class="eyebrow">PRODUCT CATALOGUE</span>
+        <h1>{{ product.product_name }}</h1>
+        <p>SKU: {{ product.sku or 'Not available' }}</p>
+    </div>
+
+    <span class="status">
+        {{ (product.stock_status or 'unknown')
+           |replace('instock', 'In stock')
+           |replace('outofstock', 'Out of stock')
+           |replace('onbackorder', 'On backorder')
+           |title }}
+    </span>
+</div>
+
+{% if product.image_url %}
+<section class="panel">
+    <img src="{{ product.image_url }}"
+         alt="{{ product.product_name }}"
+         style="max-width:260px;max-height:220px;object-fit:contain;">
+</section>
+{% endif %}
+
+<div class="stat-grid compact-stats">
+
+    <article class="stat-card">
+        <span>Current Price</span>
+        <strong>₹{{ "%.2f"|format(product.price or 0) }}</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Regular Price</span>
+        <strong>₹{{ "%.2f"|format(product.regular_price or 0) }}</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Sale Price</span>
+        <strong>
+            {% if product.sale_price %}
+                ₹{{ "%.2f"|format(product.sale_price) }}
+            {% else %}
+                —
+            {% endif %}
+        </strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Stock Quantity</span>
+        <strong>
+            {% if product.manage_stock and product.stock_quantity is not none %}
+                {{ product.stock_quantity }}
+            {% else %}
+                Not tracked
+            {% endif %}
+        </strong>
+    </article>
+
+</div>
+
+<section class="panel">
+    <h3>Product Information</h3>
+
+    <div class="info-line">
+        <span>Product Name</span>
+        <strong>{{ product.product_name }}</strong>
+    </div>
+
+    <div class="info-line">
+        <span>SKU</span>
+        <strong>{{ product.sku or '—' }}</strong>
+    </div>
+
+    <div class="info-line">
+        <span>Category</span>
+        <strong>{{ product.category or '—' }}</strong>
+    </div>
+
+    <div class="info-line">
+        <span>Product Type</span>
+        <strong>{{ product.product_type or '—' }}</strong>
+    </div>
+
+    <div class="info-line">
+        <span>Stock Management</span>
+        <strong>{{ 'Enabled' if product.manage_stock else 'Disabled' }}</strong>
+    </div>
+
+    {% if product.permalink %}
+    <div class="info-line">
+        <span>WooCommerce Product</span>
+        <a href="{{ product.permalink }}"
+           target="_blank" rel="noopener noreferrer">
+            View in store →
+        </a>
+    </div>
+    {% endif %}
+
+</section>
+
+<section class="panel">
+    <h3>Description</h3>
+
+    <div class="body-copy">
+        {% if product.description %}
+            {{ product.description|striptags }}
+        {% else %}
+            No product description available.
+        {% endif %}
+    </div>
+</section>
+
+<a class="btn btn-outline"
+   href="{{ url_for('product_controller.get_products') }}">
+    ← Back to Products
+</a>
+
+{% endblock %}

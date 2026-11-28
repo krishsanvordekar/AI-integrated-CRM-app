@@ -1,2 +1,85 @@
-{% extends "base.html" %}{% block title %}Business Insights | CommercePilot AI{% endblock %}{% block page_heading %}AI Insights{% endblock %}
-{% block content %}<div class="page-intro"><div><span class="eyebrow">GEMINI-POWERED INTELLIGENCE</span><h1>Business insights</h1><p>Actionable observations to help you make smarter commerce decisions.</p></div><span class="pill pill-purple">✧ AI GENERATED</span></div><div class="insight-grid">{% if insights %}{% for insight in insights %}<article class="panel insight-card"><div class="ai-spark">✧</div><div class="response-text">{{ insight }}</div></article>{% endfor %}{% else %}<section class="panel empty-state"><div class="empty-icon">✧</div><h3>Insights are being prepared</h3><p>Sync your WooCommerce data and try again when your store has enough activity.</p><a class="btn btn-primary" href="{{ url_for('integration_controller.integration_page') }}">Check store connection</a></section>{% endif %}</div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}Business Insights | CommercePilot AI{% endblock %}
+{% block page_heading %}AI Insights{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <span class="eyebrow">GEMINI-POWERED INTELLIGENCE</span>
+        <h1>Business Insights</h1>
+        <p>
+            Actionable observations to help you make smarter
+            commerce decisions.
+        </p>
+    </div>
+
+    <span class="pill pill-purple">✧ AI POWERED</span>
+</div>
+
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Generate Business Insights</h3>
+            <p class="muted">
+                Analyze your store data and receive practical recommendations.
+            </p>
+        </div>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('ai_controller.business_insights') }}">
+
+        <button type="submit" class="btn btn-primary">
+            ✧ Generate AI Insights
+        </button>
+
+    </form>
+
+</section>
+
+
+{% if insights %}
+
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">COMMERCE INTELLIGENCE</span>
+            <h3>Your Business Insights</h3>
+        </div>
+
+        <span class="pill pill-purple">AI GENERATED</span>
+    </div>
+
+    <div class="response-text">
+        {{ insights }}
+    </div>
+
+</section>
+
+{% else %}
+
+<section class="panel empty-state">
+
+    <div class="empty-icon">✧</div>
+
+    <h3>Your insights are waiting</h3>
+
+    <p>
+        Generate AI-powered observations about your business,
+        identify potential risks and discover actionable opportunities.
+    </p>
+
+    <p class="muted">
+        Make sure your WooCommerce data is synchronized before generating.
+    </p>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

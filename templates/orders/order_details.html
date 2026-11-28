@@ -1,2 +1,173 @@
-{% extends "base.html" %}{% block title %}Order details | CommercePilot AI{% endblock %}{% block page_heading %}Order details{% endblock %}
-{% block content %}<div class="breadcrumb"><a href="{{ url_for('order_controller.get_orders') }}">Orders</a> / #{{ order.order_id }}</div><div class="page-intro"><div><span class="eyebrow">ORDER OVERVIEW</span><h1>Order #{{ order.order_id }}</h1><p>Placed {{ order.order_date|default('—') }}</p></div><span class="status status-large">{{ order.status|default('Unknown') }}</span></div><div class="detail-grid detail-cards"><section class="panel"><h3>Order summary</h3><div class="info-line"><span>Order total</span><strong>₹{{ order.total_amount|default('—') }}</strong></div><div class="info-line"><span>Payment method</span><strong>{{ order.payment_method|default('—') }}</strong></div><div class="info-line"><span>Currency</span><strong>{{ order.currency|default('INR') }}</strong></div></section><section class="panel"><h3>Customer</h3><strong>{{ order.customer.full_name if order.customer is defined and order.customer else order.billing_email|default('Customer') }}</strong><p class="muted">{{ order.billing_email|default('') }}</p></section></div><section class="panel"><h3>Order items</h3>{% if order.items is defined and order.items %}<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th>Price</th></tr></thead><tbody>{% for item in order.items %}<tr><td>{{ item.product_name|default(item.name|default('Product')) }}</td><td>{{ item.quantity|default(1) }}</td><td>₹{{ item.total|default(item.price|default('—')) }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state">No item details available.</div>{% endif %}</section>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}Order Details | CommercePilot AI{% endblock %}
+{% block page_heading %}Order Details{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <a href="{{ url_for('order_controller.get_orders') }}">Orders</a>
+    / #{{ order.woo_order_id or order.order_id }}
+</div>
+
+<div class="page-intro">
+    <div>
+        <span class="eyebrow">ORDER OVERVIEW</span>
+        <h1>Order #{{ order.woo_order_id or order.order_id }}</h1>
+
+        <p>
+            {% if order.order_date %}
+                Placed {{ order.order_date.strftime('%d %b %Y, %I:%M %p') }}
+            {% else %}
+                Date unavailable
+            {% endif %}
+        </p>
+    </div>
+
+    <span class="status status-large">
+        {{ (order.order_status or 'unknown')|replace('-', ' ')|title }}
+    </span>
+</div>
+
+<div class="dashboard-grid">
+
+    <section class="panel">
+        <h3>Order Summary</h3>
+
+        <div class="info-line">
+            <span>Order ID</span>
+            <strong>#{{ order.woo_order_id or order.order_id }}</strong>
+        </div>
+
+        <div class="info-line">
+            <span>Order Total</span>
+            <strong>₹{{ "%.2f"|format(order.total_amount or 0) }}</strong>
+        </div>
+
+        <div class="info-line">
+            <span>Order Status</span>
+            <strong>{{ order.order_status or 'Unknown' }}</strong>
+        </div>
+
+        <div class="info-line">
+            <span>Payment Status</span>
+            <strong>{{ order.payment_status or 'Unknown' }}</strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>Customer Information</h3>
+
+        {% if order.customer %}
+
+            <h2>
+                {{ order.customer.first_name }}
+                {{ order.customer.last_name }}
+            </h2>
+
+            <div class="info-line">
+                <span>Email</span>
+                <strong>{{ order.customer.email or '—' }}</strong>
+            </div>
+
+            <div class="info-line">
+                <span>Phone</span>
+                <strong>{{ order.customer.phone or '—' }}</strong>
+            </div>
+
+            <div class="info-line">
+                <span>City</span>
+                <strong>{{ order.customer.city or '—' }}</strong>
+            </div>
+
+        {% else %}
+
+            <p>Customer information is not linked to this order.</p>
+
+        {% endif %}
+    </section>
+
+</div>
+
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Order Items</h3>
+            <p class="muted">Products included in this order</p>
+        </div>
+    </div>
+
+    {% if order.items %}
+
+    <div class="table-wrap">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in order.items %}
+
+                <tr>
+                    <td>
+                        {% if item.product %}
+                            {{ item.product.product_name }}
+                        {% else %}
+                            Product unavailable
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(item.unit_price or 0) }}
+                    </td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(item.subtotal or 0) }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th colspan="3" style="text-align:right;">
+                        Order Total
+                    </th>
+                    <th>
+                        ₹{{ "%.2f"|format(order.total_amount or 0) }}
+                    </th>
+                </tr>
+            </tfoot>
+
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        No item records are linked to this order.
+    </div>
+
+    {% endif %}
+
+</section>
+
+<a class="btn btn-outline"
+   href="{{ url_for('order_controller.get_orders') }}">
+    ← Back to Orders
+</a>
+
+{% endblock %}

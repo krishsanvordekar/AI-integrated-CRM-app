@@ -1,8 +1,8 @@
-from datetime import datetime
 from config.database import db
 
 
 class order(db.Model):
+
     __tablename__ = "orders"
 
     order_id = db.Column(db.Integer, primary_key=True)
@@ -27,9 +27,16 @@ class order(db.Model):
 
     order_status = db.Column(db.String(50))
 
-    # Relationship with customer model
+    # Customer relationship
     customer = db.relationship(
         "customer",
-        back_populates="orders",
+        back_populates="orders"
+    )
+
+    # Order items relationship
+    items = db.relationship(
+        "order_item",
+        back_populates="order",
+        cascade="all, delete-orphan",
         lazy="select"
     )

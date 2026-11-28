@@ -1,3 +1,152 @@
-{% extends "base.html" %}{% block title %}Orders | CommercePilot AI{% endblock %}{% block page_heading %}Orders{% endblock %}
-{% block content %}<div class="page-intro"><div><span class="eyebrow">COMMERCE OPERATIONS</span><h1>Orders</h1><p>Track purchases and order activity across your store.</p></div><span class="count-chip">{{ orders|length }} shown</span></div><section class="panel"><form method="GET" class="filter-bar"><input type="search" name="search" value="{{ search|default('') }}" placeholder="Search order or customer..."><select name="status"><option value="">All statuses</option>{% for s in ['pending','processing','on-hold','completed','cancelled','refunded','failed'] %}<option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}</select><button class="btn btn-primary">Filter</button><a class="btn btn-ghost" href="{{ url_for('order_controller.get_orders') }}">Reset</a></form>
-{% if orders %}<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>{% for o in orders %}<tr><td><strong>#{{ o.order_id }}</strong></td><td>{{ o.customer.full_name if o.customer is defined and o.customer else o.billing_email|default('—') }}</td><td>{{ o.order_date|default('—') }}</td><td>{{ o.items|length if o.items is defined else '—' }}</td><td>₹{{ o.total_amount|default('—') }}</td><td><span class="status">{{ o.status|default('unknown') }}</span></td><td><a class="text-link" href="{{ url_for('order_controller.order_details', order_id=o.order_id) }}">Details →</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><div class="empty-icon">▤</div><h3>No orders found</h3><p>Synchronize orders from your WooCommerce store to see them here.</p><a class="btn btn-primary" href="{{ url_for('integration_controller.integration_page') }}">Sync orders</a></div>{% endif %}</section>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}Orders | CommercePilot AI{% endblock %}
+{% block page_heading %}Orders{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <span class="eyebrow">COMMERCE OPERATIONS</span>
+        <h1>Orders</h1>
+        <p>Track purchases and order activity across your store.</p>
+    </div>
+    <span class="count-chip">{{ orders|length }} shown</span>
+</div>
+
+<section class="panel">
+
+    <form method="GET" class="filter-bar">
+
+        <input
+            type="search"
+            name="search"
+            value="{{ search|default('') }}"
+            placeholder="Search order or customer..."
+        >
+
+        <select name="status">
+            <option value="">All statuses</option>
+
+            {% for s in ['pending', 'processing', 'on-hold',
+                         'completed', 'cancelled', 'refunded', 'failed'] %}
+
+                <option value="{{ s }}"
+                    {% if selected_status == s %}selected{% endif %}>
+                    {{ s|replace('-', ' ')|title }}
+                </option>
+
+            {% endfor %}
+        </select>
+
+        <button class="btn btn-primary" type="submit">
+            Filter
+        </button>
+
+        <a class="btn btn-ghost"
+           href="{{ url_for('order_controller.get_orders') }}">
+            Reset
+        </a>
+
+    </form>
+
+    {% if orders %}
+
+    <div class="table-wrap">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for o in orders %}
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            #{{ o.woo_order_id or o.order_id }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        {% if o.customer %}
+                            {{ (o.customer.first_name or '') ~ ' ' ~
+                               (o.customer.last_name or '') }}
+                        {% else %}
+                            Guest customer
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if o.order_date %}
+                            {{ o.order_date.strftime('%d %b %Y, %I:%M %p') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if o.items %}
+                            {{ o.items|sum(attribute='quantity') }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(o.total_amount or 0) }}
+                    </td>
+
+                    <td>
+                        <span class="status">
+                            {{ (o.order_status or 'unknown')
+                               |replace('-', ' ')|title }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="text-link"
+                           href="{{ url_for(
+                               'order_controller.order_details',
+                               order_id=o.order_id
+                           ) }}">
+                            Details →
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No orders found</h3>
+        <p>Synchronize orders from WooCommerce to see them here.</p>
+        <a class="btn btn-primary"
+           href="{{ url_for('integration_controller.integration_page') }}">
+            Sync orders
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
